@@ -1,149 +1,143 @@
 
-.trainingPage {
-  min-height: 100vh;
-  padding: 30px;
-  background: #080d16;
-  color: #eaf0f8;
-  font-family: Arial, sans-serif;
+.trainingPanel {
+  width: 100%;
 }
 
-.trainingHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  border-bottom: 1px solid #253246;
-  padding-bottom: 22px;
+.trainingStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
 }
 
-.trainingBrand {
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: 2px;
-}
-
-.trainingHeader p,
-.trainingEyebrow {
-  color: #8292a9;
-  font-size: 11px;
-  letter-spacing: 2px;
-}
-
-.trainingHeader button,
-.trainingCard button {
-  padding: 11px 17px;
-  border: 1px solid #34445b;
-  border-radius: 7px;
-  background: #182437;
-  color: white;
-  cursor: pointer;
-}
-
-.trainingIntro {
-  max-width: 700px;
-  margin: 45px 0 30px;
-}
-
-.trainingIntro h1 {
-  font-size: clamp(30px, 5vw, 48px);
-  margin: 12px 0;
-}
-
-.trainingIntro > p:last-child,
-.trainingCard > p {
-  color: #9baac0;
-  line-height: 1.7;
-}
-
-.trainingCard {
-  max-width: 850px;
-  margin-bottom: 22px;
-  padding: 25px;
-  border: 1px solid #26364b;
+.trainingStats > div {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
   border-radius: 12px;
-  background: #101a29;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
-.trainingCard h2 {
-  font-size: 19px;
+.trainingStats strong {
+  font-size: 27px;
+}
+
+.trainingStats span,
+.smallText {
+  color: #9da6b5;
+  font-size: 13px;
+}
+
+.trainingUpload {
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  margin-bottom: 26px;
+}
+
+.trainingUpload h3,
+.trainingDatasetHead h3 {
   margin-top: 0;
 }
 
-.uploadArea {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 170px;
-  margin-top: 20px;
-  border: 2px dashed #405674;
-  border-radius: 10px;
-  background: #0b1421;
-  cursor: pointer;
-  text-align: center;
+.trainingUpload label:not(.trainingFile) {
+  display: block;
+  margin: 15px 0 7px;
 }
 
-.uploadArea input {
+.trainingUpload select,
+.trainingImageInfo select {
+  width: 100%;
+  padding: 11px;
+  border-radius: 8px;
+}
+
+.trainingFile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px;
+  margin-top: 15px;
+  border-radius: 8px;
+  background: #dce4f2;
+  color: #111827;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.trainingFile input {
   display: none;
 }
 
-.uploadArea span {
-  color: #91a3bc;
-  font-size: 13px;
-}
-
-.uploadArea .uploadIcon {
-  font-size: 35px;
-  color: #65a8ff;
-}
-
-.trainingMessage {
-  color: #79d9a1;
-  margin-top: 18px;
-}
-
-.imageCount {
-  margin: 20px 0 10px;
-  color: #9baac0;
-  font-size: 13px;
-}
-
-.trainingFile,
-.trainingStatus {
+.trainingDatasetHead {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.trainingGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 15px;
-  padding: 13px 0;
-  border-bottom: 1px solid #29384b;
-  overflow-wrap: anywhere;
 }
 
-.trainingFile button {
-  padding: 7px 12px;
-  flex-shrink: 0;
+.trainingImageCard {
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 12px;
+  background: rgba(255,255,255,0.035);
 }
 
-.trainingStatus strong {
-  color: #7db7ff;
+.trainingImageCard img {
+  width: 100%;
+  height: 155px;
+  object-fit: contain;
+  background: #101722;
 }
 
-.trainingDisabled {
-  opacity: 0.45;
-  cursor: not-allowed !important;
+.trainingImageInfo {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.trainingImageInfo strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trainingNotice {
+  margin-top: 25px;
+  padding: 16px;
+  border: 1px solid rgba(255,190,80,0.4);
+  border-radius: 10px;
+  background: rgba(255,190,80,0.06);
+}
+
+.trainingNotice p {
+  margin-bottom: 0;
+  color: #b7bdc8;
+  line-height: 1.5;
+}
+
+button.danger {
+  background: #8f2937;
+  color: white;
 }
 
 @media (max-width: 600px) {
-  .trainingPage {
-    padding: 18px;
+  .trainingStats {
+    grid-template-columns: 1fr;
   }
 
-  .trainingHeader {
+  .trainingPanel .panelHead {
     align-items: flex-start;
-  }
-
-  .trainingCard {
-    padding: 18px;
+    flex-direction: column;
   }
 }
