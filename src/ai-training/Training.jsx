@@ -1,151 +1,286 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import {
+  getTrainingDataset,
+  uploadTrainingImage,
+  updateTrainingImage,
+  deleteTrainingImage
+} from "../api.js";
 import "./training.css";
 
-export default function Training({ onBack }) {
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    const url = URL.createObjectURL(file);
+
+    image.onload = () => {
+      const maxDimension = 1280;
+      const scale = Math.min(
+        1,
+        maxDimension / Math.max(image.width, image.height)
+      );
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+
+      const context = canvas.getContext("2d");
+
+      if (!context) {
+        URL.revokeObjectURL(url);
+        reject(new Error("Could not process this image."));
+        return;
+      }
+
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+      resolve(dataUrl.split(",")[1]);
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Could not read this image."));
+    };
+
+    image.src = url;
+  });
+}
+
+export default function Training({ token, onBack }) {
   const [images, setImages] = useState([]);
+  const [label, setLabel] = useState("phone");
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  function uploadImages(event) {
-    const selected = Array.from(event.target.files || []);
+  async function refresh() {
+    setLoading(true);
 
-    const valid = selected.filter(file =>
-      file.type.startsWith("image/")
-    );
+    try {
+      const result = await getTrainingDataset(token);
+      setImages(result.images || []);
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setLoading(false);
+    }
+  }
 
-    setImages(previous => [...previous, ...valid]);
-    setMessage(
-      `${valid.length} image(s) added successfully.`
-    );
+  useEffect(() => {
+    refresh();
+  }, []);
 
+  async function uploadFiles(event) {
+    const files = Array.from(event.target.files || []);
     event.target.value = "";
+
+    if (!files.length) return;
+
+    setBusy(true);
+    setMessage("");
+
+    let uploaded = 0;
+
+    try {
+      for (const file of files) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          throw new Error(`${file.name}: use JPG, PNG or WEBP images.`);
+        }
+
+        const imageData = await compressImage(file);
+
+        await uploadTrainingImage(token, {
+          name: file.name,
+          label,
+          imageData
+        });
+
+        uploaded++;
+      }
+
+      setMessage(`${uploaded} image(s) uploaded successfully.`);
+      await refresh();
+    } catch (error) {
+      setMessage(
+        uploaded
+          ? `${uploaded} image(s) uploaded. ${error.message}`
+          : error.message
+      );
+      await refresh();
+    } finally {
+      setBusy(false);
+    }
   }
 
-  function removeImage(index) {
-    setImages(previous =>
-      previous.filter((_, i) => i !== index)
-    );
+  async function changeLabel(id, newLabel) {
+    setBusy(true);
+    setMessage("");
+
+    try {
+      await updateTrainingImage(token, id, newLabel);
+      await refresh();
+      setMessage("Image label updated.");
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
+    }
   }
+
+  async function removeImage(id) {
+    if (!window.confirm("Delete this training image permanently?")) return;
+
+    setBusy(true);
+    setMessage("");
+
+    try {
+      await deleteTrainingImage(token, id);
+      await refresh();
+      setMessage("Image deleted.");
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const phoneCount = images.filter(item => item.label === "phone").length;
+  const calculatorCount = images.filter(item => item.label === "calculator").length;
 
   return (
-    <main className="trainingPage">
-      <header className="trainingHeader">
+    <section className="panel trainingPanel">
+      <div className="panelHead">
         <div>
-          <div className="trainingBrand">
-            DARK GRID RADAR
-          </div>
-          <p>SUPER ADMIN · AI TRAINING</p>
+          <h2>AI Training Workspace</h2>
+          <p className="muted">
+            Super Admin dataset management
+          </p>
         </div>
 
-        <button onClick={onBack}>
+        <button className="secondary" onClick={onBack}>
           Back to dashboard
         </button>
-      </header>
+      </div>
 
-      <section className="trainingIntro">
-        <p className="trainingEyebrow">
-          MODEL DEVELOPMENT
+      {message && <div className="notice">{message}</div>}
+
+      <div className="trainingStats">
+        <div>
+          <strong>{images.length}</strong>
+          <span>Total images</span>
+        </div>
+
+        <div>
+          <strong>{phoneCount}</strong>
+          <span>Phone images</span>
+        </div>
+
+        <div>
+          <strong>{calculatorCount}</strong>
+          <span>Calculator images</span>
+        </div>
+      </div>
+
+      <div className="trainingUpload">
+        <h3>Add training images</h3>
+
+        <p className="muted">
+          Upload clear examples of the object. Images are stored in your
+          Dark Grid Radar training dataset.
         </p>
 
-        <h1>AI Training Centre</h1>
+        <label>Image category</label>
 
-        <p>
-          Manage training images and prepare datasets
-          for the phone and calculator detection model.
-        </p>
-      </section>
+        <select
+          value={label}
+          onChange={event => setLabel(event.target.value)}
+          disabled={busy}
+        >
+          <option value="phone">Mobile phone</option>
+          <option value="calculator">Calculator</option>
+        </select>
 
-      <section className="trainingCard">
-        <h2>01 · Upload training images</h2>
-
-        <p>
-          Upload authorised, appropriately sourced
-          images showing phones and calculators.
-        </p>
-
-        <label className="uploadArea">
-          <span className="uploadIcon">＋</span>
-          <strong>Choose images</strong>
-          <span>JPG, PNG or WEBP</span>
-
+        <label className="trainingFile">
+          {busy ? "Uploading..." : "Choose images"}
           <input
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             multiple
-            onChange={uploadImages}
+            onChange={uploadFiles}
+            disabled={busy}
           />
         </label>
 
-        {message && (
-          <p className="trainingMessage">
-            {message}
-          </p>
-        )}
-
-        <div className="imageCount">
-          Images selected: {images.length}
-        </div>
-
-        {images.map((file, index) => (
-          <div className="trainingFile" key={`${file.name}-${index}`}>
-            <span>{file.name}</span>
-
-            <button onClick={() => removeImage(index)}>
-              Remove
-            </button>
-          </div>
-        ))}
-      </section>
-
-      <section className="trainingCard">
-        <h2>02 · Dataset preparation</h2>
-
-        <p>
-          Images must be labelled with accurate object
-          bounding boxes before model training.
+        <p className="muted smallText">
+          JPG, PNG and WEBP. Images are resized in your browser before upload.
         </p>
+      </div>
 
-        <div className="trainingStatus">
-          <span>Uploaded images</span>
-          <strong>{images.length}</strong>
-        </div>
+      <div className="trainingDatasetHead">
+        <h3>Training dataset</h3>
 
-        <div className="trainingStatus">
-          <span>Labelled images</span>
-          <strong>0</strong>
-        </div>
-
-        <div className="trainingStatus">
-          <span>Model status</span>
-          <strong>Not trained</strong>
-        </div>
-      </section>
-
-      <section className="trainingCard">
-        <h2>03 · Model evaluation</h2>
-
-        <p>
-          Model evaluation will compare detection
-          performance against images not used for training.
-        </p>
-
-        <button disabled className="trainingDisabled">
-          Evaluation not configured
+        <button
+          className="secondary small"
+          onClick={refresh}
+          disabled={busy || loading}
+        >
+          Refresh
         </button>
-      </section>
+      </div>
 
-      <section className="trainingCard">
-        <h2>04 · Model deployment</h2>
+      {loading ? (
+        <p className="muted">Loading dataset...</p>
+      ) : images.length === 0 ? (
+        <p className="muted">No training images have been uploaded yet.</p>
+      ) : (
+        <div className="trainingGrid">
+          {images.map(item => (
+            <article className="trainingImageCard" key={item.id}>
+              <img
+                src={`data:image/jpeg;base64,${item.imageData}`}
+                alt={item.name}
+              />
 
+              <div className="trainingImageInfo">
+                <strong title={item.name}>{item.name}</strong>
+
+                <label>Label</label>
+
+                <select
+                  value={item.label}
+                  disabled={busy}
+                  onChange={event =>
+                    changeLabel(item.id, event.target.value)
+                  }
+                >
+                  <option value="phone">Mobile phone</option>
+                  <option value="calculator">Calculator</option>
+                </select>
+
+                <button
+                  className="small danger"
+                  disabled={busy}
+                  onClick={() => removeImage(item.id)}
+                >
+                  Delete image
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <div className="trainingNotice">
+        <strong>Model training status: Not connected</strong>
         <p>
-          A model must pass evaluation before it can
-          be approved for use by school cameras.
+          This workspace stores and labels training images. It does not
+          train or deploy a new detection model yet. A separate training
+          engine must be connected before these images can improve the
+          live camera detector.
         </p>
-
-        <button disabled className="trainingDisabled">
-          No approved model
-        </button>
-      </section>
-    </main>
+      </div>
+    </section>
   );
 }
