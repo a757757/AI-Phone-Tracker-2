@@ -8,6 +8,7 @@ import {
   resetSchoolDevices
 } from "./api.js";
 import { loadModel, detectObjects } from "./model.js";
+import Training from "./ai-training/Training.jsx";
 
 const DEVICE_KEY = "dgr-device-id";
 const SESSION_KEY = "dgr-school-session";
@@ -323,6 +324,13 @@ export default function App() {
     setMessage("School session ended.");
   }
 
+  function adminLogout() {
+    setAdminToken("");
+    setAdminCode("");
+    setMode("home");
+    setMessage("Administrator signed out.");
+  }
+
   return (
     <main className="shell">
       <header className="topbar">
@@ -429,23 +437,39 @@ export default function App() {
         <section className="panel">
           <div className="panelHead">
             <div>
-              <h2>School management</h2>
+              <h2>Super Admin dashboard</h2>
 
               <p className="muted">
-                Create access codes and control registered-device limits.
+                Manage schools and the object-detection training dataset.
               </p>
             </div>
 
-            <button
-              className="secondary"
-              onClick={() => {
-                setAdminToken("");
-                setMode("home");
-              }}
-            >
+            <button className="secondary" onClick={adminLogout}>
               Sign out
             </button>
           </div>
+
+          <div className="adminTrainingEntry">
+            <div>
+              <h3>AI Training</h3>
+              <p className="muted">
+                Upload and label phone and calculator images.
+              </p>
+            </div>
+
+            <button onClick={() => {
+              setMessage("");
+              setMode("training");
+            }}>
+              Open AI Training
+            </button>
+          </div>
+
+          <h2>School management</h2>
+
+          <p className="muted">
+            Create access codes and control registered-device limits.
+          </p>
 
           <form className="createForm" onSubmit={addSchool}>
             <div>
@@ -517,6 +541,16 @@ export default function App() {
             Refresh list
           </button>
         </section>
+      )}
+
+      {mode === "training" && adminToken && (
+        <Training
+          token={adminToken}
+          onBack={() => {
+            setMessage("");
+            setMode("admin");
+          }}
+        />
       )}
 
       {mode === "camera" && school && (
@@ -595,8 +629,7 @@ export default function App() {
 
           <p className="footnote">
             Current model detects the COCO "cell phone" class.
-            Calculator detection requires a separately trained
-            calculator model and is not active in this build.
+            Calculator detection is not active in this build.
           </p>
         </section>
       )}
