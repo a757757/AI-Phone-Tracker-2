@@ -1,0 +1,2 @@
+The old Cloudflare Worker and D1 database have been removed from this version.
+Backend functions now run as Netlify Functions.

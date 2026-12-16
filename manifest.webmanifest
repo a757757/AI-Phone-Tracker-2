@@ -1,0 +1,9 @@
+{
+  "name": "Dark Grid Radar",
+  "short_name": "Dark Grid",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "description": "Live classroom object detection dashboard"
+}
