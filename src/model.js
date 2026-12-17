@@ -183,7 +183,7 @@ export async function detectObjects(model, video) {
       }
     }
 
-    if (bestClass !== PHONE_CLASS || bestScore < 0.25) {
+    if (bestClass !== PHONE_CLASS || bestScore < 0.1) {
       continue;
     }
 
