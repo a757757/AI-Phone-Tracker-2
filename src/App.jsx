@@ -260,7 +260,7 @@ export default function App() {
         const found = predictions.filter(
           prediction =>
             prediction.class === "cell phone" &&
-            prediction.score >= 0.35
+            prediction.score >= 0.10
         );
 
         setDetections(found);
